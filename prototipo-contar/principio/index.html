@@ -208,7 +208,7 @@ async function lesson(){const id=++run;player.pause();
   await together(4);
   for(const n of [2,5,3])await alone(n);
   think.hidden=true;mood('happy');say('¡Qué rico! Comí un montón.');
-  bl.innerHTML=`<button class="bell" style="left:${W*.3}px;top:${H-84}px;font-size:19px">↻<br>Otra vez</button><button class="bell" style="left:${W*.7}px;top:${H-84}px;font-size:19px">⌂<br>La casa</button>`;
+  bl.innerHTML=`<button class="bell" style="left:${W*.3}px;top:${H-84}px;font-size:19px">↻<br>Otra vez</button><button class="bell" style="left:${W*.7}px;top:${H-84}px;font-size:19px">⌂<br>Inicio</button>`;
   const [a,b]=bl.querySelectorAll('button');a.onclick=lesson;b.onclick=home;
  }catch(x){if(x!=='stop')console.error(x)}
 }
