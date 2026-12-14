@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Contar hasta 5 · prototipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+body{font-family:Montserrat,system-ui,sans-serif;background:#0A0C14;color:#F8F5EC;height:100dvh;overflow:hidden}
+#app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;overflow:hidden;
+ background:radial-gradient(circle at 50% 0,var(--glow,#1c2550),transparent 65%),linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/34px 34px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/34px 34px,#0A0C14;transition:background .5s}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.scroll{overflow-y:auto;padding:22px 18px;flex:1}
+.kicker{font-size:11px;font-weight:700;letter-spacing:.22em;color:#C8F000;text-transform:uppercase}
+h1{font-size:28px;font-weight:900;margin:6px 0 18px;line-height:1.15}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border-radius:18px;padding:12px;text-align:left;background:#151a2e;border:1.5px solid #2b3357;min-height:168px;display:flex;flex-direction:column;justify-content:space-between}
+.card svg{width:100%;height:92px}
+.card b{font-size:15px}.card small{display:block;font-size:11px;font-weight:700;color:#8e97bd;margin-top:3px}
+.card.on{border-color:#C8F000;box-shadow:0 0 22px #c8f00040}.card.on small{color:#C8F000}
+.card:disabled{opacity:.45}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 8px;color:#b9c0e0}
+input{width:100%;font:700 18px Montserrat,sans-serif;background:#151a2e;border:1.5px solid #2b3357;border-radius:14px;color:#F8F5EC;padding:14px;user-select:text;outline:none}
+input:focus{border-color:#C8F000}
+.tones{display:grid;gap:9px}
+.tone{border:1.5px solid #2b3357;background:#151a2e;border-radius:14px;padding:12px 14px;text-align:left;font-weight:700}
+.tone span{display:block;font-size:12px;font-weight:500;color:#8e97bd;margin-top:2px}
+.tone.sel{border-color:#C8F000;background:#202a18}
+.big{display:block;width:100%;background:#C8F000;color:#10130a;font-weight:900;font-size:19px;border-radius:16px;padding:16px;margin-top:18px}
+.top{display:flex;align-items:center;gap:8px;padding:10px 12px 4px}
+.ico{width:40px;height:40px;border-radius:12px;background:#151a2e;font-size:17px;font-weight:900;flex:none}
+.prog{flex:1;display:flex;gap:5px}
+.prog button{flex:1;height:22px;position:relative}
+.prog button:after{content:"";position:absolute;left:0;right:0;top:8px;height:6px;border-radius:4px;background:#2b3357}
+.prog button.p:after{background:#C8F000}.prog button.a:after{background:#FFD400;box-shadow:0 0 10px #FFD400}
+.stage{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8e97bd;text-align:center}
+.say{display:flex;gap:10px;align-items:flex-end;padding:8px 12px}
+.say svg{width:56px;height:62px;flex:none}
+.say.talk svg{animation:bob .45s ease-in-out infinite alternate}
+.bub{background:#F8F5EC;color:#111;border-radius:16px 16px 16px 4px;padding:11px 13px;font-size:16px;font-weight:700;line-height:1.32;min-height:62px;flex:1;display:flex;align-items:center}
+.scene{flex:1;position:relative;min-height:0}
+.field{position:absolute;left:0;right:0;top:0;height:58%}
+.box{position:absolute;left:12px;right:12px;bottom:6px;height:38%;border-radius:20px;border:2.5px dashed #ffffff45;background:#ffffff0d}
+.box.hot{border-color:#C8F000;background:#c8f00018}
+.box .tag{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:11px;font-weight:700;letter-spacing:.16em;color:#aab2d5;text-transform:uppercase}
+.slot{position:absolute;width:56px;height:56px;border-radius:50%;border:2px dashed #ffffff55;transform:translate(-50%,-50%)}
+.obj{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;touch-action:none;transition:left .38s cubic-bezier(.3,1.4,.5,1),top .38s cubic-bezier(.3,1.4,.5,1),transform .2s;z-index:2}
+.obj svg{width:100%;height:100%;overflow:visible;animation:float 2.6s ease-in-out infinite alternate}
+.obj.drag{transition:none;transform:scale(1.18);z-index:9}
+.obj.glow{filter:drop-shadow(0 0 7px #C8F000) drop-shadow(0 0 16px #C8F000);animation:pulse .7s ease-in-out infinite alternate}
+.obj.hop{animation:hop .5s}
+.obj .n{position:absolute;right:-4px;top:-8px;min-width:28px;height:28px;border-radius:14px;background:#C8F000;color:#111;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}
+.bottom{min-height:112px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.opt{min-width:92px;height:92px;border-radius:18px;background:#151a2e;border:2px solid #3a447a;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;padding:6px}
+.opt svg{width:78px;height:78px}
+.opt.no{animation:shake .4s;opacity:.35}
+.opt.glow{border-color:#C8F000;box-shadow:0 0 22px #C8F000}
+.bottom .big{margin:0}
+.num{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:150px;font-weight:900;color:#FFD400;text-shadow:0 0 30px #FFD40080;animation:pop .45s}
+.seq{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 10px}
+.tile{width:62px;height:72px;border-radius:14px;background:#151a2e;border:2px solid #3a447a;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900}
+.tile.q{border-color:#FFD400;color:#FFD400}.tile.ok{background:#C8F000;border-color:#C8F000;color:#111}
+.spark{position:absolute;width:9px;height:9px;border-radius:3px;pointer-events:none;animation:spark .8s ease-out forwards;z-index:12}
+.world{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;background:#0A0C14ee;animation:fade .35s}
+.world svg{width:170px;height:170px;margin:12px}
+details{margin-top:18px;background:#151a2e;border-radius:14px;padding:12px;font-size:13px;line-height:1.6}
+summary{font-weight:700}
+@keyframes bob{to{transform:translateY(-6px)}}
+@keyframes float{to{transform:translateY(-5px) rotate(3deg)}}
+@keyframes pulse{to{transform:scale(1.16)}}
+@keyframes hop{40%{transform:translateY(-24px) scale(1.15)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.2)}70%{transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) rotate(220deg);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.calm .obj svg{animation:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const sv=(b,v='0 0 100 100')=>`<svg viewBox="${v}">${b}</svg>`;
+const ART={
+ cookie:sv(`<circle cx="50" cy="50" r="44" fill="#E8A94F"/><circle cx="50" cy="50" r="44" fill="none" stroke="#B97A2A" stroke-width="5"/><g fill="#6B3A17"><circle cx="34" cy="34" r="7"/><circle cx="64" cy="30" r="6"/><circle cx="68" cy="62" r="8"/><circle cx="38" cy="68" r="6"/><circle cx="50" cy="50" r="5"/></g>`),
+ star:sv(`<path d="M50 6 62 36 95 39 70 60 78 93 50 75 22 93 30 60 5 39 38 36Z" fill="#FFD400" stroke="#FFF1A0" stroke-width="5" stroke-linejoin="round"/>`),
+ fish:sv(`<path d="M68 50 96 26v48Z" fill="#FF7A59"/><ellipse cx="44" cy="50" rx="39" ry="28" fill="#FF9B7A"/><circle cx="26" cy="43" r="8" fill="#fff"/><circle cx="24" cy="43" r="4" fill="#111"/><path d="M48 30q14 20 0 40" fill="none" stroke="#FFD2C4" stroke-width="5"/>`),
+ flower:sv(`<g fill="#C79BFF"><circle cx="50" cy="22" r="19"/><circle cx="77" cy="42" r="19"/><circle cx="67" cy="74" r="19"/><circle cx="33" cy="74" r="19"/><circle cx="23" cy="42" r="19"/></g><circle cx="50" cy="50" r="17" fill="#FFD400"/>`),
+ rocket:sv(`<path d="M50 4c22 18 26 46 18 68H32C24 50 28 22 50 4Z" fill="#F8F5EC"/><circle cx="50" cy="38" r="11" fill="#7DB8F0" stroke="#3b4a7a" stroke-width="4"/><path d="M32 52 14 82l20-8ZM68 52l18 30-20-8Z" fill="#FF7A59"/><path d="M38 76h24L50 98Z" fill="#FFD400"/>`)
+};
+const PIXO=sv(`<line x1="50" y1="6" x2="50" y2="22" stroke="#C8F000" stroke-width="5"/><circle cx="50" cy="8" r="7" fill="#C8F000"/><rect x="10" y="22" width="80" height="68" rx="30" fill="#7DB8F0"/><rect x="22" y="36" width="56" height="34" rx="17" fill="#0A0C14"/><circle cx="38" cy="51" r="6" fill="#C8F000"/><circle cx="62" cy="51" r="6" fill="#C8F000"/><path d="M41 62q9 7 18 0" stroke="#C8F000" stroke-width="4" fill="none" stroke-linecap="round"/>`,'0 0 100 96');
+
+const WORLDS=[
+ {art:'cookie',glow:'#4a2f14',name:'La fábrica de galletas',stage:'1 · Mirá cómo se cuenta',box:'la caja',una:'una galleta',pl:'galletas',f:true},
+ {art:'star',glow:'#1d2868',name:'El cohete sin luz',stage:'2 · Ahora contás vos',box:'el cohete',una:'una estrella',pl:'estrellas',f:true},
+ {art:'fish',glow:'#0b4a5c',name:'El acuario revuelto',stage:'3 · Con los números',box:'la pecera',una:'un pez',pl:'peces',f:false},
+ {art:'flower',glow:'#2c1f52',name:'El jardín del planeta violeta',stage:'4 · Practicá',box:'la canasta',una:'una flor',pl:'flores',f:true},
+ {art:'rocket',glow:'#4a1c22',name:'La torre de despegue',stage:'5 · Solo con números'}
+];
+const WORD=['cero','uno','dos','tres','cuatro','cinco','seis'];
+const cant=(n,w)=>n===1?w.una:`${WORD[n]} ${w.pl}`;
+const Cap=s=>s[0].toUpperCase()+s.slice(1);
+
+const S={name:'',tone:'gracioso',voice:true,unit:0,errors:{},fast:/[?&]fast/.test(location.search)};
+try{Object.assign(S,JSON.parse(localStorage.getItem('contar5')||'{}'),{errors:{}})}catch(e){}
+const save=()=>{try{localStorage.setItem('contar5',JSON.stringify({name:S.name,tone:S.tone,voice:S.voice}))}catch(e){}};
+const nm=()=>S.name?', '+S.name:'';
+const pick=a=>a[Math.random()*a.length|0];
+const T={
+ ok:{gracioso:['¡Eso! Ni yo lo hacía tan bien, y tengo antena.','¡Bien ahí! Me hiciste saltar un tornillo.','¡Sí! Sos una máquina. Bueno, la máquina soy yo.'],
+     cordial:['¡Muy bien! Lo contaste con atención.','¡Excelente! Así se hace.','¡Qué bien lo hiciste!'],
+     tranquilo:['Bien.','Correcto.','Muy bien.']},
+ oops:{gracioso:['¡Ups! Se me cruzaron los cables a mí también.','Casi. Tranqui, que yo una vez conté mis pies y me dio siete.'],
+     cordial:['Casi. Vamos a mirarlo juntos.','No pasa nada, probemos otra vez.'],
+     tranquilo:['Miremos otra vez.','Vamos de nuevo.']}
+};
+const praise=()=>pick(T.ok[S.tone])+'';
+const oops=()=>pick(T.oops[S.tone]);
+const tone=(g,c,t)=>({gracioso:g,cordial:c,tranquilo:t})[S.tone];
+
+/* sonido y voz */
+let ac;
+function beep(f=440,d=.14,type='sine',v=.12,at=0){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const note=n=>beep([392,440,494,587,659,740][n-1]||784,.22,'triangle',.16);
+const win=()=>[523,659,784,1047].forEach((f,i)=>beep(f,.2,'triangle',.12,i*.09));
+const wait=ms=>new Promise(r=>setTimeout(r,S.fast?Math.min(ms,30):ms));
+let run=0;const live=id=>{if(id!==run)throw 'stop'};
+let lastSaid='';
+function speak(t){return new Promise(res=>{
+ const est=900+t.length*55;
+ if(!S.voice||S.fast||!window.speechSynthesis){setTimeout(res,S.fast?20:Math.min(est,3600));return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';u.rate=S.tone==='tranquilo'?.85:.95;u.pitch=S.tone==='gracioso'?1.2:1.05;
+ const v=speechSynthesis.getVoices();const vv=v.find(x=>x.lang==='es-AR')||v.find(x=>/^es[-_](US|MX|419)/.test(x.lang))||v.find(x=>x.lang.startsWith('es'));if(vv)u.voice=vv;
+ let done=false;const end=()=>{if(!done){done=true;res()}};u.onend=end;u.onerror=end;setTimeout(end,est+2500);speechSynthesis.speak(u);
+})}
+async function say(t,id=run){live(id);lastSaid=t;const b=$('.bub'),s=$('.say');if(!b)return;b.textContent=t;s.classList.add('talk');await speak(t);s.classList.remove('talk');live(id);await wait(180)}
+
+/* pantallas de inicio */
+function home(){run++;window.speechSynthesis&&speechSynthesis.cancel();app.className='';app.style.removeProperty('--glow');
+ const card=(art,t,sub,on)=>`<button class="card ${on?'on':''}" ${on?'data-go':'disabled'}>${art}<span><b>${t}</b><small>${sub}</small></span></button>`;
+ app.innerHTML=`<div class="scroll"><div class="kicker">Matemática</div><h1>¿A dónde vamos hoy?</h1><div class="cards">
+ ${card(ART.star,'Contar hasta 5','Jugar ahora',true)}${card(ART.cookie,'Contar hasta 10','Pronto')}${card(ART.fish,'Juntar y sumar','Pronto')}${card(ART.flower,'Sacar y restar','Pronto')}</div></div>`;
+ $('[data-go]').onclick=setup;
+}
+function setup(){
+ app.innerHTML=`<div class="scroll"><div class="kicker">Antes de salir</div><h1>Armá tu viaje</h1>
+ <div style="display:flex;justify-content:center">${PIXO.replace('<svg','<svg style="width:100px;height:96px"')}</div>
+ <label>¿Cómo te llamás? (si querés)</label><input id="nm" maxlength="14" autocomplete="off">
+ <label>¿Cómo querés que te hable Pixo?</label><div class="tones">
+ ${[['gracioso','Gracioso','Hace chistes y festeja'],['cordial','Cordial','Amable y calmo'],['tranquilo','Tranquilo','Pocas palabras, menos movimiento']].map(([k,a,b])=>`<button class="tone ${S.tone===k?'sel':''}" data-t="${k}">${a}<span>${b}</span></button>`).join('')}</div>
+ <button class="big" id="go">Despegar ▶</button></div>`;
+ $('#nm').value=S.name;
+ document.querySelectorAll('.tone').forEach(b=>b.onclick=()=>{S.tone=b.dataset.t;document.querySelectorAll('.tone').forEach(x=>x.classList.toggle('sel',x===b));beep(600)});
+ $('#go').onclick=()=>{S.name=$('#nm').value.replace(/[<>&"]/g,'').trim();save();S.errors={};beep(700);start(0)};
+}
+function shell(u){
+ const w=WORLDS[u];app.className=S.tone==='tranquilo'?'calm':'';app.style.setProperty('--glow',w.glow);
+ app.innerHTML=`<div class="top"><button class="ico" id="x" aria-label="Salir">✕</button><div class="prog">${WORLDS.map((_,i)=>`<button data-u="${i}" class="${i<u?'p':i===u?'a':''}" aria-label="Etapa ${i+1}"></button>`).join('')}</div><button class="ico" id="rep" aria-label="Repetir">↻</button><button class="ico" id="vz" aria-label="Voz">${S.voice?'🔊':'🔇'}</button></div>
+ <div class="stage">${w.stage}</div><div class="say">${PIXO}<div class="bub"></div></div><div class="scene"></div><div class="bottom"></div>`;
+ $('#x').onclick=home;$('#rep').onclick=()=>speak(lastSaid);
+ $('#vz').onclick=e=>{S.voice=!S.voice;save();e.target.textContent=S.voice?'🔊':'🔇';window.speechSynthesis&&speechSynthesis.cancel()};
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>start(+b.dataset.u));
+}
+async function start(u){
+ const id=++run;S.unit=u;window.speechSynthesis&&speechSynthesis.cancel();shell(u);
+ try{await portal(u,id);await UNITS[u](id);live(id);
+  if(u<4)start(u+1);else finale();
+ }catch(e){if(e!=='stop')console.error(e)}
+}
+function portal(u,id){const w=WORLDS[u];return new Promise(res=>{
+ const d=document.createElement('div');d.className='world';
+ d.innerHTML=`<div class="kicker">${w.stage}</div>${ART[w.art]}<h1>${w.name}</h1><button class="big">Entrar ▶</button>`;
+ app.appendChild(d);d.querySelector('button').onclick=()=>{d.remove();beep(520);win();res()};
+})}
+
+/* escena: juntar objetos (tocando o arrastrando) */
+const SLOTS=[[.14,.62],[.32,.62],[.5,.62],[.68,.62],[.86,.62],[.5,.3]];
+function spots(n){const g=[[.17,.24],[.5,.2],[.83,.26],[.26,.7],[.6,.68],[.85,.74]];return g.slice().sort(()=>Math.random()-.5).slice(0,n).map(([x,y])=>[x+(Math.random()-.5)*.05,y+(Math.random()-.5)*.08])}
+function collect(id,w,o){ // o:{total,need,guided,nums,voice,slots,give}
+ const sc=$('.scene'),bt=$('.bottom');bt.innerHTML='';
+ sc.innerHTML=`<div class="field"></div><div class="box"><div class="tag">${w.box}</div></div>`;
+ const W=sc.clientWidth,H=sc.clientHeight,box=$('.box');
+ const boxPos=i=>{const r=box.getBoundingClientRect(),s=sc.getBoundingClientRect();return [r.left-s.left+r.width*SLOTS[i][0],r.top-s.top+r.height*SLOTS[i][1]]};
+ if(o.slots)for(let i=0;i<o.need;i++){const [x,y]=boxPos(i);const e=document.createElement('div');e.className='slot';e.style.cssText+=`left:${x}px;top:${y}px`;sc.appendChild(e)}
+ const inside=[];let busy=false,finish;
+ const objs=spots(o.total).map(([px,py],i)=>{const e=document.createElement('div');e.className='obj';e.dataset.i=i;e.innerHTML=ART[w.art];e.firstChild.style.animationDelay=(-i*.6)+'s';e.home=[px*W,py*H*.58];put(e,e.home);sc.appendChild(e);drag(e);return e});
+ function put(e,[x,y]){e.style.left=x+'px';e.style.top=y+'px'}
+ function glow(){objs.forEach(e=>e.classList.remove('glow'));if(o.guided){const n=objs.find(e=>!inside.includes(e));n&&n.classList.add('glow')}}
+ function layout(){inside.forEach((e,i)=>{put(e,boxPos(i));e.querySelector('.n')?.remove();if(o.nums){const b=document.createElement('div');b.className='n';b.textContent=i+1;e.appendChild(b)}})}
+ function take(e){
+  if(o.guided&&!e.classList.contains('glow')){put(e,e.home);beep(200,.15);speak(w.f?'Primero la que brilla.':'Primero el que brilla.');return}
+  inside.push(e);e.classList.remove('glow');layout();note(inside.length);sparks(e);glow();
+  if(o.voice)speak(Cap(WORD[inside.length]));
+  if(!o.give&&inside.length===o.total){busy=true;setTimeout(()=>finish(inside.length),S.fast?30:900)}
+ }
+ function tapInside(e){
+  if(o.give){inside.splice(inside.indexOf(e),1);put(e,e.home);e.querySelector('.n')?.remove();layout();beep(300)}
+  else{err('contó dos veces');e.classList.add('hop');setTimeout(()=>e.classList.remove('hop'),500);beep(220,.2);speak(w.f?'Esa ya la contaste. Buscá una que esté afuera.':'Ese ya lo contaste. Buscá uno que esté afuera.')}
+ }
+ function drag(e){let sx,sy,ox,oy,moved,on=false;
+  e.onpointerdown=ev=>{if(busy)return;on=true;moved=false;sx=ev.clientX;sy=ev.clientY;ox=parseFloat(e.style.left);oy=parseFloat(e.style.top);try{e.setPointerCapture(ev.pointerId)}catch(x){}};
+  e.onpointermove=ev=>{if(!on)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.hypot(dx,dy)>9){moved=true;e.classList.add('drag');put(e,[ox+dx,oy+dy]);box.classList.toggle('hot',ev.clientY>box.getBoundingClientRect().top)}};
+  e.onpointerup=ev=>{if(!on)return;on=false;e.classList.remove('drag');box.classList.remove('hot');const over=ev.clientY>box.getBoundingClientRect().top;
+   if(inside.includes(e)){if(!moved||!over)tapInside(e);else layout()}
+   else if(!moved||over)take(e);else put(e,e.home)};
+  e.onpointercancel=()=>{on=false;e.classList.remove('drag');inside.includes(e)?layout():put(e,e.home)};
+ }
+ glow();
+ const promise=new Promise(res=>{finish=n=>{if(id===run)res(n)};
+  if(o.give){bt.innerHTML='<button class="big" id="ok">Listo ✓</button>';$('#ok').onclick=()=>finish(inside.length)}});
+ promise.objs=objs;promise.inside=inside;promise.lock=v=>busy=v;
+ return promise;
+}
+function sparks(el,n=8){if(S.tone==='tranquilo')return;const sc=$('.scene');if(!sc)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='spark';p.style.cssText=`left:${el?el.style.left:'50%'};top:${el?el.style.top:'45%'};background:${pick(['#C8F000','#FFD400','#FF9B7A','#7DB8F0'])};--x:${(Math.random()-.5)*150}px;--y:${(Math.random()-.5)*150}px`;sc.appendChild(p);setTimeout(()=>p.remove(),850)}}
+function err(k){S.errors[k]=(S.errors[k]||0)+1}
+async function recount(id,list,digits){for(let i=0;i<list.length;i++){live(id);const e=list[i];e.classList.add('glow','hop');if(digits&&!e.querySelector('.n')){const b=document.createElement('div');b.className='n';b.textContent=i+1;e.appendChild(b)}note(i+1);await speak(Cap(WORD[i+1]));await wait(350);e.classList.remove('hop')}await wait(200);list.forEach(e=>e.classList.remove('glow'))}
+
+/* opciones */
+const DOTS=[[],[[50,50]],[[30,50],[70,50]],[[25,70],[50,30],[75,70]],[[30,30],[70,30],[30,70],[70,70]],[[25,25],[75,25],[50,50],[25,75],[75,75]],[[25,22],[75,22],[25,50],[75,50],[25,78],[75,78]]];
+const card=(kind,n,art)=>kind==='num'?String(n):sv(DOTS[n].map(([x,y])=>kind==='dots'?`<circle cx="${x}" cy="${y}" r="11" fill="#F8F5EC"/>`:ART[art].replace('<svg viewBox="0 0 100 100">',`<svg x="${x-14}" y="${y-14}" width="28" height="28" viewBox="0 0 100 100">`)).join(''));
+function near(n){const s=new Set([n]);const c=[n-1,n+1,n+2,n-2].filter(x=>x>=1&&x<=5);c.sort(()=>Math.random()-.5);for(const x of c){if(s.size<3)s.add(x)}return [...s].sort(()=>Math.random()-.5)}
+// devuelve true si acertó al primer intento
+async function choose(id,kind,n,art,help){
+ const bt=$('.bottom');bt.innerHTML=near(n).map(v=>`<button class="opt" data-v="${v}" ${v===n?'data-ok':''}>${card(kind,v,art)}</button>`).join('');
+ let tries=0;
+ while(true){
+  const b=await new Promise(r=>bt.querySelectorAll('.opt').forEach(x=>x.onclick=()=>r(x)));live(id);
+  bt.querySelectorAll('.opt').forEach(x=>x.onclick=null);
+  if(+b.dataset.v===n){b.classList.add('glow');win();sparks(null,16);return tries===0}
+  tries++;err('eligió otra cantidad');b.classList.add('no');beep(180,.3);
+  await say(oops(),id);
+  if(help)await help(tries);
+  if(tries>=2){bt.querySelector('[data-ok]').classList.add('glow');await say('Es la que brilla. Tocala.',id)}
+ }
+}
+async function countAndAnswer(id,w,n,kind,o={}){
+ const c=collect(id,w,{total:n,need:n,nums:o.nums,voice:o.voice});
+ await say(o.intro,id);const got=await c;live(id);
+ await say(`¿Cuántos ${w.pl} hay en ${w.box}?`.replace('Cuántos',w.f?'Cuántas':'Cuántos'),id);
+ const first=await choose(id,kind,n,w.art,async()=>{await say(w.f?'Contemos otra vez. El último número dice cuántas hay.':'Contemos otra vez. El último número dice cuántos hay.',id);await recount(id,c.inside,o.nums)});
+ await say(`${praise()} Hay ${cant(n,w)}.`,id);return first;
+}
+async function giveN(id,w,n,total,o={}){
+ $('.bottom').innerHTML='';
+ const c=collect(id,w,{total,need:n,give:true,nums:o.nums,voice:o.voice,slots:o.slots});
+ if(o.big){const d=document.createElement('div');d.className='num';d.textContent=n;d.style.cssText='top:52%;font-size:74px;z-index:1';$('.scene').appendChild(d)}
+ await say(o.intro,id);let tries=0,got=await c;
+ while(got!==n){
+  tries++;const more=got>n;err(more?'puso de más':'puso de menos');beep(180,.3);c.lock(true);
+  await say(`${oops()} Contemos lo que pusiste.`,id);await recount(id,c.inside,o.nums);
+  await say(more?`Ahí hay ${WORD[got]}, y necesitábamos ${WORD[n]}. Tocá para sacar.`:`Ahí ${got?'hay '+WORD[got]:'no hay nada'}, y necesitábamos ${WORD[n]}. Poné más.`,id);
+  if(tries>=2){await say(`Lo hacemos juntos. Yo cuento, vos poné hasta que diga ${WORD[n]}.`,id);o.voice=true}
+  c.lock(false);
+  got=await new Promise(r=>$('#ok').onclick=()=>r(c.inside.length));live(id);
+ }
+ win();sparks(null,16);await say(`${praise()} ${Cap(cant(n,w))}, justo.`,id);$('.bottom').innerHTML='';return tries===0;
+}
+async function allGlow(c){c.forEach(e=>e.classList.add('glow','hop'));await wait(1100);c.forEach(e=>e.classList.remove('glow','hop'))}
+
+/* etapas */
+const UNITS=[
+ async id=>{const w=WORLDS[0];
+  await say(tone(`¡${S.name||'Hola'}, justo a tiempo! La máquina de galletas estornudó y voló todo. Soy Pixo, y no doy más.`,`¡Hola${nm()}! Soy Pixo. En mi fábrica hay que poner las galletas en la caja.`,`Hola${nm()}. Soy Pixo. Vamos a contar galletas.`),id);
+  let c=collect(id,w,{total:3,need:3,guided:true,nums:false,voice:true});c.lock(true);
+  await say('Mirá cómo cuento. Primera regla: toco una galleta y digo un número.',id);
+  await say('Segunda regla: cada galleta se cuenta una sola vez. Las que van a la caja ya están contadas.',id);
+  c.lock(false);await say('Tocá la que brilla. Yo digo el número.',id);await c;live(id);
+  await say('Tercera regla: el último número que dije es cuántas hay.',id);await allGlow(c.inside);
+  await say('Uno, dos, tres. ¡Hay tres galletas! Todas juntas son tres.',id);
+  c=collect(id,w,{total:5,need:5,guided:true,voice:true});
+  await say(tone('¡Apareció otra tanda! Seguro estaban escondidas abajo de mi cama.','Ahora hay más galletas. Hacemos lo mismo.','Otra vez. Toco una, digo un número.'),id);await c;live(id);
+  await allGlow(c.inside);await say('El último número fue cinco. Hay cinco galletas.',id);
+  await say(praise()+' Ya viste cómo se cuenta.',id);
+ },
+ async id=>{const w=WORLDS[1];
+  await say(tone(`Problema, ${S.name||'capitán'}: el cohete funciona a estrellas y yo me olvidé de cargarlo. Sí, otra vez.`,`El cohete necesita estrellas para encender sus luces. Ahora contás vos.`,`Vamos a cargar estrellas. Ahora contás vos.`),id);
+  await countAndAnswer(id,w,2,'dots',{voice:true,intro:'Pasá las estrellas al cohete. Tocalas o arrastralas.'});
+  await countAndAnswer(id,w,4,'dots',{voice:false,intro:'Ahora el número lo decís vos, en voz alta, con cada estrella.'});
+  await giveN(id,w,3,5,{slots:true,voice:false,intro:'El motor pide tres estrellas. Solo tres. Después tocá Listo.'});
+  await giveN(id,w,4,6,{voice:false,intro:tone('El otro motor es más tragón: quiere cuatro estrellas.','El segundo motor necesita cuatro estrellas.','Poné cuatro estrellas. Después, Listo.')});
+ },
+ async id=>{const w=WORLDS[2];
+  await say(tone('En el acuario se escaparon todos. Uno está nadando en mi taza.','En este acuario vas a ver cómo se escriben los números.','Ahora vemos los números escritos.'),id);
+  const sc=$('.scene');
+  for(let n=1;n<=5;n++){live(id);sc.innerHTML=`<div class="num">${n}</div><div class="field" style="top:64%;height:30%">${Array.from({length:n},(_,i)=>`<div class="obj" style="left:${50+(i-(n-1)/2)*18}%;top:50%">${ART.fish}</div>`).join('')}</div>`;note(n);await say(n===1?'Este es el uno. Un pez.':`Este es el ${WORD[n]}. ${Cap(WORD[n])} peces.`,id);
+   $('.bottom').innerHTML=`<button class="big" data-next>Tocá el ${n} ▶</button>`;await new Promise(r=>$('[data-next]').onclick=r);live(id);$('.bottom').innerHTML=''}
+  await countAndAnswer(id,w,3,'num',{nums:true,voice:true,intro:'Meté los peces en la pecera. Cada uno se lleva su número.'});
+  await countAndAnswer(id,w,5,'num',{nums:true,voice:false,intro:'Ahora contá vos en voz alta.'});
+  await giveN(id,w,2,5,{nums:true,big:true,intro:'En esta pecera van dos peces. Mirá el número.'});
+  await giveN(id,w,4,6,{nums:true,big:true,intro:'Y en esta van cuatro.'});
+ },
+ async id=>{const w=WORLDS[3];
+  await say(tone('En el planeta violeta las flores se cuentan o se ofenden. Muy sensibles.','En el jardín vas a practicar. Cuando aciertes tres seguidas, despegamos.','A practicar. Tres seguidas y avanzamos.'),id);
+  let streak=0,rounds=0,last=0;const types=['count','give','match'];
+  while(streak<3){
+   let n;do{n=1+(Math.random()*5|0)}while(n===last);last=n;
+   const t=types[rounds%3];let ok;
+   $('.stage').textContent=`${WORLDS[3].stage} · seguidas ${streak} de 3`;
+   if(t==='count')ok=await countAndAnswer(id,w,n,'num',{intro:'Contá las flores y ponelas en la canasta.'});
+   else if(t==='give')ok=await giveN(id,w,n,6,{big:true,intro:n===1?'Juntá esta cantidad de flores. Mirá el número.':'Juntá las flores que dice el número.'});
+   else{$('.scene').innerHTML=`<div class="num">${n}</div>`;await say('¿Qué dibujo tiene esta cantidad?',id);
+    ok=await choose(id,'group',n,'flower',async()=>{await say(`Este es el ${WORD[n]}. Contá los dibujos de cada tarjeta.`,id)});await say(praise(),id)}
+   live(id);streak=ok?streak+1:0;rounds++;
+   if(streak<3&&rounds>=9){await say('Vamos a repasar un poco juntando estrellas. Después volvemos.',id);start(1);throw 'stop'}
+  }
+  $('.stage').textContent=`${WORLDS[3].stage} · ¡3 de 3!`;
+ },
+ async id=>{
+  const sc=$('.scene'),bt=$('.bottom');
+  await say(tone('Última misión: el despegue. La computadora de la nave solo entiende números. Es muy seria.','Para despegar vamos a usar solo los números.','Ahora, solo números.'),id);
+  // en orden
+  sc.innerHTML=`<div class="seq">${[1,2,3,4,5].map(i=>`<div class="tile" data-s="${i}"></div>`).join('')}</div>`;
+  bt.innerHTML=[3,5,1,4,2].map(v=>`<button class="opt" style="min-width:58px;height:70px;font-size:32px" data-v="${v}">${v}</button>`).join('');
+  await say('Encendé los números en orden, empezando por el uno.',id);
+  for(let i=1;i<=5;i++){
+   let miss=0;
+   while(true){const b=await new Promise(r=>bt.querySelectorAll('.opt').forEach(x=>x.onclick=()=>r(x)));live(id);
+    if(+b.dataset.v===i)break;miss++;err('salteó o cambió el orden');beep(180,.3);b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500);
+    await say(i===1?'Empezamos por el uno.':`Contemos: ${WORD.slice(1,i).join(', ')}… ¿qué sigue?`,id);
+    if(miss>=2)bt.querySelector(`[data-v="${i}"]`).classList.add('glow')}
+   const b=bt.querySelector(`[data-v="${i}"]`);b.style.visibility='hidden';const t=sc.querySelector(`[data-s="${i}"]`);t.textContent=i;t.classList.add('ok');note(i);speak(Cap(WORD[i]));
+  }
+  await wait(900);await say(praise(),id);
+  for(const [seq,hole] of [[[1,2,3,4,5],3],[[1,2,3,4,5],2],[[1,2,3,4,5],5]]){
+   sc.innerHTML=`<div class="seq">${seq.map(v=>`<div class="tile ${v===hole?'q':''}">${v===hole?'?':v}</div>`).join('')}</div>`;
+   await say('Se apagó un número. ¿Cuál falta?',id);
+   await choose(id,'num',hole,'star',async()=>{for(let i=1;i<hole;i++){const t=sc.querySelectorAll('.tile')[i-1];t.classList.add('ok');await speak(Cap(WORD[i]));live(id)}await say('¿Qué número viene ahora?',id)});
+   const q=sc.querySelector('.q');q.textContent=hole;q.className='tile ok';await say(`${praise()} Faltaba el ${WORD[hole]}.`,id);
+  }
+  // cuenta regresiva de premio
+  bt.innerHTML='<button class="big" id="lan">¡Despegar! 🚀</button>';await say('El cohete está listo. Tocá despegar.',id);
+  await new Promise(r=>$('#lan').onclick=r);live(id);bt.innerHTML='';
+  sc.innerHTML=`<div class="obj" id="rk" style="left:50%;top:70%;width:130px;height:130px;margin:-65px 0 0 -65px;transition:top 1.6s ease-in">${ART.rocket}</div>`;
+  await wait(300);$('#rk').style.top='-30%';[200,260,330,420,520,660].forEach((f,i)=>beep(f,.3,'sawtooth',.06,i*.2));await wait(1700);
+ }
+];
+function finale(){
+ run++;win();app.style.setProperty('--glow','#2e3a12');
+ const e=Object.entries(S.errors);
+ app.innerHTML=`<div class="scroll" style="text-align:center"><div class="kicker">Misión cumplida</div><h1>¡Aprendiste a contar hasta 5${nm()}!</h1>
+ <div style="display:flex;justify-content:center;gap:6px">${[1,2,3,4,5].map(()=>ART.star.replace('<svg','<svg style="width:48px;height:48px"')).join('')}</div>
+ <p style="margin:18px 0;line-height:1.7;font-weight:700">Una cosa, un número.<br>Cada una, una sola vez.<br>El último número dice cuántas hay.</p>
+ <details style="text-align:left"><summary>Para la persona adulta: en qué se trabó</summary>${e.length?e.map(([k,v])=>`${Cap(k)}: ${v}`).join('<br>'):'No hubo errores.'}</details>
+ <button class="big" id="h">Elegir otro viaje</button></div>`;
+ $('#h').onclick=home;
+}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+home();
+</script>
+</body>
+</html>
