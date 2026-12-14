@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Prototipo · Resta en 3 pasos</title>
+<meta name="theme-color" content="#111111">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--black:#111;--cream:#F8F5EC;--lime:#C8F000;--yellow:#FFD400;--line:#E4DFD0;--ten:#7DB8F0;--one:#FF9B7A}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--cream);color:var(--black);font-family:Montserrat,system-ui,sans-serif}
+button{font-family:inherit;color:var(--black);cursor:pointer}
+[hidden]{display:none!important}
+header{background:var(--black);color:var(--cream);padding:8px 10px;display:flex;gap:6px;align-items:center}
+header b{flex:1;font-size:.9rem}
+header button{background:transparent;color:var(--cream);border:1.5px solid rgba(248,245,236,.4);border-radius:999px;padding:8px 10px;font-weight:700;font-size:.75rem}
+main{max-width:460px;margin:0 auto;padding:10px}
+.btn{font-weight:800;font-size:1rem;border:3px solid var(--black);border-radius:999px;padding:12px 18px;background:var(--lime);box-shadow:0 3px 0 var(--black)}
+.btn.sec{background:#fff}
+.btn:disabled{opacity:.4}
+.menu{display:flex;flex-direction:column;gap:14px;padding:24px 8px}
+.menu h1{font-size:1.5rem;margin:0}
+.menu p{margin:0;font-weight:500}
+.menu .btn{border-radius:18px;text-align:left}
+.menu small{display:block;font-weight:500;font-size:.8rem}
+#msg{background:var(--black);color:var(--cream);border-radius:16px;padding:12px 14px;min-height:96px;font-weight:700;font-size:1.08rem;line-height:1.4;display:flex;align-items:center}
+#big{text-align:center;font-size:2rem;font-weight:800;height:46px;line-height:46px}
+.zona{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px}
+.rot{font-size:.75rem;font-weight:700;margin-bottom:5px}
+#tablero{display:grid;grid-template-columns:164px minmax(0,1fr);gap:8px}
+#barras{display:flex;gap:3px;align-items:flex-start;min-height:178px}
+#sueltos{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:34px}
+#grupos{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.grupo{display:grid;grid-template-columns:repeat(2,30px);gap:3px;align-content:start}
+.barra{width:27px;display:flex;flex-direction:column;gap:1px;align-items:center;border:2px solid transparent;border-radius:5px;padding:1px}
+.barra i{display:block;width:22px;height:14px;background:var(--ten);border-radius:2px}
+.barra i.on{background:var(--yellow)}
+.barra em{font-style:normal;font-weight:800;font-size:.8rem;height:17px}
+.cubo{width:30px;height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;border:2px solid rgba(0,0,0,.25)}
+.cubo.o{background:var(--one)}.cubo.a{background:var(--ten)}
+.cubo.hueco{background:transparent;border:2px dashed #B9B3A2}
+.pieza{touch-action:none;user-select:none;cursor:grab;position:relative}
+.sel{outline:4px solid var(--black);outline-offset:1px}
+.ayuda{animation:lat .9s ease-in-out infinite}
+@keyframes lat{50%{box-shadow:0 0 0 6px var(--yellow)}}
+#sacar{margin-top:8px;border:3px dashed var(--black);background:#fff;min-height:118px}
+#sacadas{display:flex;gap:10px;align-items:flex-start}
+#sb{display:flex;gap:5px}
+#sc{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+#sb .barra i{height:7px}
+#sb .barra.hueco i{background:transparent;border:1px dashed #B9B3A2}
+#resp{margin-top:10px;text-align:center}
+#num{font-size:2rem;font-weight:800;min-height:44px}
+.teclas{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.teclas button{font-weight:800;font-size:1.2rem;height:46px;border:2px solid var(--black);border-radius:10px;background:#fff}
+#aviso{margin-top:10px;background:var(--yellow);border:3px solid var(--black);border-radius:14px;padding:10px 12px;font-weight:700}
+#pie{display:flex;gap:8px;margin:12px 0 24px}
+#pie .btn{flex:1}
+@media (prefers-reduced-motion:reduce){.ayuda{animation:none;box-shadow:0 0 0 5px var(--yellow)}}
+</style>
+</head>
+<body>
+<header>
+  <button id="inicio" type="button">← Pasos</button>
+  <b id="titulo">Resta</b>
+  <button id="len" type="button">Explicación: más</button>
+  <button id="voz" type="button">Voz: sí</button>
+</header>
+<main>
+  <section class="menu" id="menu">
+    <h1>Restar cuando no alcanzan los sueltos</h1>
+    <p>Prototipo para probar. Elegí un paso.</p>
+    <button class="btn" data-paso="1" type="button">1 · Mirá<small>La app lo hace y lo explica (42 − 15)</small></button>
+    <button class="btn" data-paso="2" type="button">2 · Con ayuda<small>Lo hace el alumno, guiado (53 − 28)</small></button>
+    <button class="btn" data-paso="3" type="button">3 · Solo<small>Lo hace el alumno (34 − 18)</small></button>
+  </section>
+  <section id="juego" hidden>
+    <div id="msg" aria-live="polite"></div>
+    <div id="big"></div>
+    <div id="tablero">
+      <div class="zona"><div class="rot">Barras (10)</div><div id="barras"></div></div>
+      <div class="zona" id="zsueltos"><div class="rot">Cubitos sueltos</div><div id="sueltos"></div><div id="grupos"></div></div>
+    </div>
+    <div class="zona" id="sacar"><div class="rot" id="rotsacar">Sacar</div><div id="sacadas"><div id="sb"></div><div id="sc"></div></div></div>
+    <div id="resp" hidden>
+      <div class="rot">¿Cuánto quedó?</div><div id="num">_</div>
+      <div class="teclas" id="teclas"></div>
+    </div>
+    <div id="aviso" role="alert" hidden></div>
+    <div id="pie"></div>
+  </section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var CUENTAS={1:[42,15],2:[53,28],3:[34,18]};
+var TITULOS={1:'1 · Mirá',2:'2 · Con ayuda',3:'3 · Solo'};
+var larga=true, conVoz=true, paso=0, E=null, turno=0, sel=null, audio=null;
+
+/* ---------- voz y sonido ---------- */
+var vozEs=null;
+function elegirVoz(){
+  var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];
+  var es=vs.filter(function(v){return /^es/i.test(v.lang)});
+  vozEs=es.filter(function(v){return /AR/i.test(v.lang)})[0]||es.filter(function(v){return /US|MX|419/i.test(v.lang)})[0]||es[0]||null;
+}
+if('speechSynthesis' in window){elegirVoz();speechSynthesis.onvoiceschanged=elegirVoz;}
+function hablar(t){
+  return new Promise(function(res){
+    var min=Math.max(700,String(t).length*55);
+    if(!conVoz||!('speechSynthesis' in window)){setTimeout(res,min);return;}
+    speechSynthesis.cancel();
+    var u=new SpeechSynthesisUtterance(String(t));
+    u.lang=vozEs?vozEs.lang:'es-AR';if(vozEs)u.voice=vozEs;u.rate=.9;
+    var listo=false;function fin(){if(!listo){listo=true;res();}}
+    u.onend=fin;u.onerror=function(){setTimeout(fin,min)};
+    setTimeout(fin,min*2+1500);
+    speechSynthesis.speak(u);
+  });
+}
+function campana(){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    [0,.28,.56].forEach(function(t){var o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.2;
+      o.connect(g);g.connect(audio.destination);o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.18);});
+  }catch(e){}
+}
+function espera(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* ---------- estado ---------- */
+function nuevo(total){
+  var d=Math.floor(total/10),u=total%10,s={barras:[],cubos:[],fuera:[],fbarras:0,big:''};
+  for(var i=0;i<d;i++)s.barras.push({id:'b'+i,lit:0,tot:''});
+  for(var k=0;k<u;k++)s.cubos.push({id:'c'+k,c:'o',g:-1,n:''});
+  return s;
+}
+function restar(){return CUENTAS[paso][1]}
+
+/* ---------- dibujo ---------- */
+function elemBarra(b){
+  var el=document.createElement('div');el.className='barra';el.dataset.id=b.id;
+  for(var k=0;k<10;k++){var i=document.createElement('i');if(k<b.lit)i.className='on';el.appendChild(i);}
+  var em=document.createElement('em');em.textContent=b.tot;el.appendChild(em);return el;
+}
+function elemCubo(c){
+  var el=document.createElement('div');el.className='cubo '+c.c;el.dataset.id=c.id;el.textContent=c.n;return el;
+}
+function dibujar(){
+  ['barras','sueltos','grupos','sb','sc'].forEach(function(i){$(i).textContent=''});
+  E.barras.forEach(function(b){var el=elemBarra(b);if(paso>1){el.classList.add('pieza');el.setAttribute('role','button');el.setAttribute('aria-label','barra de diez');arrastrable(el,'barra',b.id);}$('barras').appendChild(el);});
+  var grupos={};
+  E.cubos.forEach(function(c){
+    var el=elemCubo(c);if(paso>1){el.classList.add('pieza');el.setAttribute('role','button');el.setAttribute('aria-label','cubito');arrastrable(el,'cubo',c.id);}
+    if(c.g<0)$('sueltos').appendChild(el);
+    else{if(!grupos[c.g]){grupos[c.g]=document.createElement('div');grupos[c.g].className='grupo';$('grupos').appendChild(grupos[c.g]);}grupos[c.g].appendChild(el);}
+  });
+  var nb=paso<3?Math.floor(restar()/10):E.fbarras, nc=paso<3?restar()%10:E.fuera.length;
+  for(var i=0;i<Math.max(nb,E.fbarras);i++){
+    var el=elemBarra({id:'f'+i,lit:0,tot:i<E.fbarras?10:''});if(i>=E.fbarras)el.classList.add('hueco');
+    if(paso===3){el.classList.add('pieza');el.addEventListener('click',devolverBarra);}
+    $('sb').appendChild(el);
+  }
+  for(var k=0;k<Math.max(nc,E.fuera.length);k++){
+    var c=E.fuera[k],x=document.createElement('div');x.className='cubo '+(c?c.c:'hueco');x.textContent=c&&paso<3?k+1:'';
+    if(c&&paso===3){x.classList.add('pieza');x.addEventListener('click',devolverCubo.bind(null,k));}
+    $('sc').appendChild(x);
+  }
+  $('rotsacar').textContent=paso<3?'Sacar '+restar():'Sacar';
+  $('big').textContent=E.big;
+  marcarAyuda();
+}
+function texto(l,c){return larga?l:(c||l)}
+function mensaje(l,c){E.msg=[l,c];$('msg').textContent=texto(l,c);return texto(l,c);}
+function boton(t,fn,sec){var b=document.createElement('button');b.type='button';b.className='btn'+(sec?' sec':'');b.textContent=t;b.addEventListener('click',fn);$('pie').appendChild(b);return b;}
+
+/* ---------- PASO 1: la app muestra ---------- */
+function vigente(t){if(t!==turno)throw 'cambio';}
+async function contarBarra(t,b,total){
+  for(var k=1;k<=10;k++){b.lit=k;dibujar();await espera(90);vigente(t);}
+  b.tot=total;E.big=total;dibujar();await hablar(total);vigente(t);
+}
+async function contarCubo(t,c,n){c.n=n;E.big=n;dibujar();await hablar(n);vigente(t);}
+function volar(sel1,destino){
+  var el=document.querySelector('#tablero [data-id="'+sel1+'"]');if(!el)return espera(0);
+  var a=el.getBoundingClientRect(),z=$(destino).getBoundingClientRect(),f=el.cloneNode(true);
+  f.style.cssText='position:fixed;left:'+a.left+'px;top:'+a.top+'px;margin:0;z-index:9;transition:left .6s,top .6s';
+  document.body.appendChild(f);el.style.visibility='hidden';
+  return espera(30).then(function(){f.style.left=(z.left+12)+'px';f.style.top=(z.top+30)+'px';return espera(650)}).then(function(){f.remove()});
+}
+async function sacarCubo(t,id){
+  await volar(id,'sc');vigente(t);
+  var i=E.cubos.findIndex(function(c){return c.id===id});E.fuera.push(E.cubos.splice(i,1)[0]);
+  E.big=E.fuera.length;dibujar();await hablar(E.fuera.length);vigente(t);
+}
+function limpiar(){E.big='';E.barras.forEach(function(b){b.lit=0;b.tot=''});E.cubos.forEach(function(c){c.n=''});}
+async function decir(t,l,c){await hablar(mensaje(l,c));vigente(t);}
+
+var GUION=[
+  async function(t){await decir(t,'Vamos a resolver 42 menos 15. Restar es sacar. Tengo que sacarle 15 a 42.','42 menos 15. Saco 15 de 42.');},
+  async function(t){
+    await decir(t,'Primero cuento cuánto tengo. Cada barra tiene 10 cubitos pegados. Cuento las barras de diez en diez y sigo con los sueltos.','Cuento cuánto tengo.');
+    for(var i=0;i<4;i++)await contarBarra(t,E.barras[i],(i+1)*10);
+    for(var k=0;k<2;k++)await contarCubo(t,E.cubos[k],41+k);
+    await decir(t,'Tengo 42.');
+  },
+  async function(t){await decir(t,'Tengo que sacar 15. Son 5 cubitos y 1 barra, que vale 10. Mirá los lugares vacíos: los voy a llenar.','Saco 5 cubitos y 1 barra.');},
+  async function(t){
+    await decir(t,'Empiezo por los cubitos. Saco de a uno y cuento.','Los cubitos, de a uno.');
+    await sacarCubo(t,'c0');await sacarCubo(t,'c1');
+    await decir(t,'Saqué 2 cubitos. Necesito sacar 5. No quedan sueltos: me faltan 3.','Saqué 2. Faltan 3.');
+  },
+  async function(t){
+    await decir(t,'Necesito más cubitos sueltos. Adentro de cada barra hay 10. Los cuento.','La barra tiene 10.');
+    var b=E.barras[3];
+    for(var k=1;k<=10;k++){b.lit=k;E.big=k;dibujar();await hablar(k);vigente(t);}
+    E.barras.pop();for(var j=0;j<10;j++)E.cubos.push({id:'d'+j,c:'a',g:0,n:j+1});dibujar();
+    await decir(t,'Desarmé una barra y salieron 10 cubitos. No agregué nada: sigue siendo la misma cantidad, con otra forma.','La desarmé. Sigue siendo igual.');
+  },
+  async function(t){
+    await decir(t,'Ahora sí puedo seguir. Ya llevaba 2, así que sigue el 3.','Sigo: 3.');
+    for(var k=0;k<3;k++)await sacarCubo(t,'d'+k);
+    await decir(t,'Ya saqué los 5 cubitos.','Ya saqué 5.');
+  },
+  async function(t){
+    await decir(t,'Ahora saco 1 barra, que vale 10.','Saco 1 barra.');
+    await contarBarra(t,E.barras[2],10);
+    await volar('b2','sb');vigente(t);E.barras.pop();E.fbarras=1;E.big=15;dibujar();
+    await decir(t,'5 cubitos y 10 de la barra son 15. Ya saqué 15.','5 y 10 son 15.');
+  },
+  async function(t){
+    await decir(t,'Ahora cuento lo que quedó. Primero las barras y después los cubitos.','Cuento lo que quedó.');
+    for(var i=0;i<2;i++)await contarBarra(t,E.barras[i],(i+1)*10);
+    for(var k=0;k<7;k++)await contarCubo(t,E.cubos[k],21+k);
+  },
+  async function(t){E.big=27;dibujar();await decir(t,'Quedaron 27. Entonces, 42 menos 15 es 27.','42 menos 15 es 27.');}
+];
+var idx=0, foto=null;
+async function correr(){
+  var t=++turno;
+  $('pie').textContent='';
+  var rep=boton('Repetir',function(){speechSynthesisStop();E=JSON.parse(foto);dibujar();correr();},true);
+  var sig=boton(idx<GUION.length-1?'Siguiente':'Ir al paso 2',function(){
+    if(idx<GUION.length-1){idx++;limpiar();dibujar();foto=JSON.stringify(E);correr();}else empezar(2);
+  });
+  sig.disabled=true;
+  try{await GUION[idx](t);sig.disabled=false;}catch(e){if(e!=='cambio')throw e;}
+}
+function speechSynthesisStop(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* ---------- arrastrar o tocar ---------- */
+function arrastrable(el,tipo,id){
+  el.addEventListener('pointerdown',function(ev){
+    ev.preventDefault();ev.stopPropagation();
+    var x0=ev.clientX,y0=ev.clientY,movio=false;
+    function mover(m){var dx=m.clientX-x0,dy=m.clientY-y0;if(Math.abs(dx)+Math.abs(dy)>10)movio=true;if(movio){el.style.transform='translate('+dx+'px,'+dy+'px)';el.style.zIndex=9;}}
+    function quitar(){window.removeEventListener('pointermove',mover);window.removeEventListener('pointerup',soltar);window.removeEventListener('pointercancel',cancelar);el.style.transform='';el.style.zIndex='';}
+    function cancelar(){quitar()}
+    function soltar(u){
+      quitar();
+      if(!movio){
+        if(tipo==='cubo'&&sel&&sel.tipo==='barra'){llevar(sel,'sueltos');return;}
+        if(paso===2&&contando()){contarPieza(tipo,id);return;}
+        sel={tipo:tipo,id:id};dibujar();marcarSel();return;
+      }
+      var dest=destinoEn(u.clientX,u.clientY);if(dest)llevar({tipo:tipo,id:id},dest);
+    }
+    window.addEventListener('pointermove',mover);window.addEventListener('pointerup',soltar);window.addEventListener('pointercancel',cancelar);
+  });
+  el.addEventListener('click',function(ev){ev.stopPropagation()});
+}
+function destinoEn(x,y){
+  var z=[['sacar','sacar'],['zsueltos','sueltos']];
+  for(var i=0;i<z.length;i++){var r=$(z[i][0]).getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return z[i][1];}
+  return null;
+}
+function marcarSel(){if(!sel)return;var el=document.querySelector('#tablero [data-id="'+sel.id+'"]');if(el)el.classList.add('sel');}
+$('sacar').addEventListener('click',function(){if(sel&&paso>1)llevar(sel,'sacar')});
+$('zsueltos').addEventListener('click',function(){if(sel&&paso>1&&sel.tipo==='barra')llevar(sel,'sueltos')});
+
+/* ---------- reglas de los pasos 2 y 3 ---------- */
+function etapa(){
+  if(!E.contado)return 'contar';
+  var nc=restar()%10,nb=Math.floor(restar()/10);
+  if(E.fuera.length<nc)return E.cubos.length?'cubos':'desarmar';
+  if(E.fbarras<nb)return 'barras';
+  return E.final?'fin':'quedo';
+}
+function contando(){var e=etapa();return e==='contar'||e==='quedo';}
+function marcarAyuda(){
+  if(paso!==2||!E)return;
+  var e=etapa(),q=[];
+  if(e==='contar'||e==='quedo'){var b=E.barras.find(function(x){return !x.tot});if(b)q=[b.id];else{var c=E.cubos.find(function(x){return x.n===''});if(c)q=[c.id];}}
+  else if(e==='cubos')q=[E.cubos[0].id];
+  else if(e==='desarmar'||e==='barras'){if(E.barras.length)q=[E.barras[E.barras.length-1].id];}
+  q.forEach(function(id){var el=document.querySelector('#tablero [data-id="'+id+'"]');if(el)el.classList.add('ayuda');});
+  if(e==='cubos'||e==='barras')$('sacar').classList.add('ayuda');else $('sacar').classList.remove('ayuda');
+  if(e==='desarmar')$('zsueltos').classList.add('ayuda');else $('zsueltos').classList.remove('ayuda');
+}
+function consigna(){
+  var total=CUENTAS[paso][0],r=restar(),nc=r%10,nb=Math.floor(r/10),f=E.fuera.length,e=etapa();
+  if(e==='contar')return ['Vamos a resolver '+total+' menos '+r+'. Primero contá cuánto tenés. Tocá las barras de a una y después los cubitos.','Contá cuánto tenés. Tocá las barras.'];
+  if(e==='cubos'&&f===0&&!E.roto)return ['Tenés '+total+'. Hay que sacar '+r+': '+nc+' cubitos y '+nb+' barras. Empezá por los cubitos: llevá uno a Sacar. Podés arrastrarlo, o tocarlo y después tocar Sacar.','Llevá un cubito a Sacar.'];
+  if(e==='cubos')return ['Sacaste '+f+'. Faltan '+(nc-f)+'. Llevá otro cubito a Sacar.','Faltan '+(nc-f)+'.'];
+  if(e==='desarmar')return ['Sacaste '+f+' y faltan '+(nc-f)+', pero no quedan sueltos. Cada barra tiene 10 cubitos. Llevá una barra a los cubitos sueltos para desarmarla.','Desarmá una barra.'];
+  if(e==='barras')return ['Ya sacaste '+nc+' cubitos. Ahora sacá las barras: llevá una a Sacar. Llevás '+E.fbarras+' de '+nb+'.','Sacá '+(nb-E.fbarras)+' barra'+(nb-E.fbarras>1?'s':'')+'.'];
+  if(e==='quedo')return ['Ya sacaste '+r+'. Ahora contá lo que quedó: tocá las barras y después los cubitos.','Contá lo que quedó.'];
+  return ['Quedaron '+(total-r)+'. '+total+' menos '+r+' es '+(total-r)+'. Lo hiciste.',total+' menos '+r+' es '+(total-r)+'.'];
+}
+function guiar(prefijo){
+  var c=consigna();var t=mensaje((prefijo?prefijo+' ':'')+c[0],(prefijo?prefijo+' ':'')+c[1]);dibujar();hablar(t);
+}
+function error(l,c){
+  var clave=paso===2?etapa():'solo';
+  E.errores[clave]=(E.errores[clave]||0)+1;
+  sel=null;dibujar();
+  var t=mensaje(l,c);
+  if(E.errores[clave]>=3){
+    E.errores[clave]=0;campana();
+    $('aviso').hidden=false;$('aviso').textContent='🔔 Aviso a la docente: necesita ayuda con '+CUENTAS[paso][0]+' − '+restar()+' ('+TITULOS[paso].slice(4)+'). Falló 3 veces.';
+    t=mensaje(l+' Ya le avisé a la seño.',c+' Ya le avisé a la seño.');
+  }
+  hablar(t);
+}
+async function contarPieza(tipo,id){
+  if(E.ocupado)return;
+  if(tipo==='barra'){
+    var i=E.barras.findIndex(function(b){return b.id===id}),b=E.barras[i];if(b.tot)return;
+    E.ocupado=true;var total=(E.barras.filter(function(x){return x.tot}).length+1)*10,t=turno;
+    for(var k=1;k<=10;k++){b.lit=k;dibujar();await espera(70);if(t!==turno)return;}
+    b.tot=total;E.big=total;E.ocupado=false;dibujar();hablar(total);
+  }else{
+    if(E.barras.some(function(b){return !b.tot}))return error('Primero las barras, que valen 10 cada una. Después seguimos con los cubitos.','Primero las barras.');
+    var c=E.cubos.find(function(x){return x.id===id});if(c.n!=='')return;
+    c.n=E.barras.length*10+E.cubos.filter(function(x){return x.n!==''}).length+1;E.big=c.n;dibujar();hablar(c.n);
+  }
+  if(E.barras.every(function(b){return b.tot})&&E.cubos.every(function(c){return c.n!==''})){
+    E.ocupado=true;var tu=turno;await espera(1100);if(tu!==turno)return;E.ocupado=false;
+    var n=E.big;
+    if(!E.contado){E.contado=true;limpiar();guiar();}
+    else{E.final=true;E.big=n;guiar();finPaso();}
+  }
+}
+function llevar(p,dest){
+  sel=null;
+  if(E.ocupado||E.listo)return dibujar();
+  var e=paso===2?etapa():'solo';
+  if(e==='fin')return dibujar();
+  if(p.tipo==='cubo'){
+    if(dest!=='sacar')return dibujar();
+    if(e==='contar'||e==='quedo')return error('Todavía no. Primero contá: tocá las piezas.','Primero contá.');
+    if(e==='barras')return error('Ya sacaste los '+(restar()%10)+' cubitos. Ahora van las barras.','Ahora las barras.');
+    var i=E.cubos.findIndex(function(c){return c.id===p.id});if(i<0)return dibujar();
+    var c=E.cubos.splice(i,1)[0];c.n='';E.fuera.push(c);
+  }else{
+    var j=E.barras.findIndex(function(b){return b.id===p.id});if(j<0)return dibujar();
+    if(dest==='sueltos'){
+      if(paso===2&&e!=='desarmar')return error(e==='cubos'?'Todavía tenés cubitos sueltos. Sacá esos primero.':'Ahora no hace falta desarmar ninguna barra.',e==='cubos'?'Primero los sueltos.':'No hace falta desarmar.');
+      E.barras.splice(j,1);var g=E.roto?E.roto++:(E.roto=1,0);
+      for(var k=0;k<10;k++)E.cubos.push({id:'d'+g+'_'+k,c:'a',g:g,n:''});
+      if(paso===3){dibujar();return;}
+    }else{
+      if(e==='cubos'||e==='desarmar')return error('Primero se sacan los cubitos. Te faltan '+(restar()%10-E.fuera.length)+'.','Primero los cubitos.');
+      if(e==='contar'||e==='quedo')return error('Todavía no. Primero contá: tocá las piezas.','Primero contá.');
+      E.barras.splice(j,1);E.fbarras++;
+    }
+  }
+  E.big=paso===2?E.fuera.length+E.fbarras*10:'';
+  E.barras.forEach(function(b){b.lit=0;b.tot=''});
+  if(paso===2)guiar();else dibujar();
+}
+function devolverCubo(k){
+  if(E.listo)return;var c=E.fuera.splice(k,1)[0];E.cubos.push(c);dibujar();
+}
+function devolverBarra(){
+  if(E.listo)return;E.fbarras--;E.seq=(E.seq||0)+1;E.barras.push({id:'r'+E.seq,lit:0,tot:''});dibujar();
+}
+
+/* ---------- PASO 3 ---------- */
+function teclado(){
+  var t=$('teclas');t.textContent='';E.num='';$('num').textContent='_';
+  ['1','2','3','4','5','⌫','6','7','8','9','0'].forEach(function(k){
+    var b=document.createElement('button');b.type='button';b.textContent=k;
+    b.addEventListener('click',function(){
+      if(E.listo)return;
+      E.num=k==='⌫'?E.num.slice(0,-1):(E.num+k).slice(0,2);$('num').textContent=E.num||'_';
+    });t.appendChild(b);
+  });
+}
+function revisar(){
+  if(E.listo)return;
+  var total=CUENTAS[3][0],r=restar(),sacado=E.fuera.length+E.fbarras*10;
+  if(sacado!==r)return error('En Sacar hay '+sacado+' y tenés que sacar '+r+'. Si sacaste de más, tocá la pieza para devolverla.','Tenés que sacar '+r+'. Hay '+sacado+'.');
+  if(E.num==='')return error('Falta escribir cuánto quedó.','¿Cuánto quedó?');
+  if(Number(E.num)!==total-r)return error('Sacaste bien. Ahora contá otra vez lo que quedó: las barras de diez en diez y después los cubitos.','Contá de nuevo lo que quedó.');
+  E.listo=true;E.big=total-r;dibujar();$('aviso').hidden=true;
+  hablar(mensaje('Muy bien. '+total+' menos '+r+' es '+(total-r)+'. Lo hiciste solo.',total+' menos '+r+' es '+(total-r)+'.'));
+  finPaso();
+}
+function finPaso(){
+  $('pie').textContent='';$('aviso').hidden=true;
+  boton('Repetir',function(){empezar(paso)},true);
+  if(paso===2)boton('Ir al paso 3',function(){empezar(3)});
+}
+
+/* ---------- navegación ---------- */
+function empezar(n){
+  turno++;speechSynthesisStop();
+  paso=n;sel=null;idx=0;
+  E=nuevo(CUENTAS[n][0]);E.errores={};
+  $('menu').hidden=true;$('juego').hidden=false;$('titulo').textContent=TITULOS[n];
+  $('resp').hidden=n!==3;$('aviso').hidden=true;$('pie').textContent='';
+  $('sacar').classList.remove('ayuda');$('zsueltos').classList.remove('ayuda');
+  window.scrollTo(0,0);
+  if(n===1){dibujar();foto=JSON.stringify(E);correr();}
+  if(n===2){boton('Escuchar',function(){hablar($('msg').textContent)},true);boton('Empezar de nuevo',function(){empezar(2)},true);guiar();}
+  if(n===3){
+    teclado();dibujar();
+    boton('Escuchar',function(){hablar($('msg').textContent)},true);boton('Listo',revisar);
+    hablar(mensaje('Ahora hacelo solo. Resolvé 34 menos 18. Cuando termines, escribí cuánto quedó y tocá Listo.','34 menos 18.'));
+  }
+}
+document.querySelectorAll('[data-paso]').forEach(function(b){b.addEventListener('click',function(){empezar(Number(b.dataset.paso))})});
+$('inicio').addEventListener('click',function(){turno++;speechSynthesisStop();$('juego').hidden=true;$('menu').hidden=false;$('titulo').textContent='Resta';});
+$('len').addEventListener('click',function(){larga=!larga;this.textContent='Explicación: '+(larga?'más':'menos');if(E&&E.msg)$('msg').textContent=texto(E.msg[0],E.msg[1]);});
+$('voz').addEventListener('click',function(){conVoz=!conVoz;this.textContent='Voz: '+(conVoz?'sí':'no');if(!conVoz)speechSynthesisStop();});
+})();
+</script>
+</body>
+</html>
