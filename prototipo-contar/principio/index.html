@@ -357,7 +357,7 @@ const CLIPS={'¡Tengo hambre! ¡Dame tres galletas!':'hambre','Uno':'una','Una':
 const player=new Audio();
 speak=t=>new Promise(res=>{const c=CLIPS[t];if(!c){setTimeout(res,400);return}
  let done=false;const end=()=>{if(!done){done=true;res()}};
- player.pause();player.src='a/'+c+'.mp3';player.onended=end;player.onerror=end;setTimeout(end,6000);player.play().catch(end)});
+ player.pause();player.src='/prototipo-contar/principio/a/'+c+'.mp3';player.onended=end;player.onerror=end;setTimeout(end,6000);player.play().catch(end)});
 function intro(){run++;player.pause();app.className='';app.style.removeProperty('--glow');
  app.innerHTML=`<div class="scroll" style="text-align:center"><div class="kicker">Contar hasta 3</div><h1>La fábrica de galletas</h1><div style="display:flex;justify-content:center">${PIXO.replace('<svg','<svg style="width:130px;height:124px"')}</div><button class="big" id="go">Entrar ▶</button></div>`;
  $('#go').onclick=principio}
